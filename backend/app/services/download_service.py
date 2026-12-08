@@ -19,8 +19,6 @@ from app.services import install_file_service as installs
 logger = logging.getLogger("app.downloads")
 router = APIRouter(prefix="/downloads", tags=["downloads"])
 EXPORTS = {
-    "/assets/export/excel": "assets",
-    "/assets/import/template": "assets",
     "/hr/accounts/import/template": "hr_list",
     "/admin/audit-logs/export": "admin",
 }

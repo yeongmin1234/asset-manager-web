@@ -11,10 +11,8 @@ const MENU_PERMISSION_KEYS = new Set(MENU_PERMISSION_OPTIONS.map(([id]) => id));
 const LEGACY_PERMISSION_MAP = {
   "beverage-orders": "drink_orders",
   "work-manuals": "work_manual",
-  "vendor-contacts": "vendor_contacts",
   vehicles: "company_cars",
   "paju-fire-insurance": "fire_insurance",
-  stats: "statistics",
   history: "changelog",
   "hr-list": "hr_list",
 };

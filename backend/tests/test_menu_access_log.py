@@ -94,9 +94,9 @@ class MenuAccessLogTest(unittest.TestCase):
 
     def test_all_sidebar_menu_targets_are_accepted_for_admin(self):
         sidebar_keys = {
-            "dashboard", "drink_orders", "work_manual", "vendor_contacts",
-            "expiration_schedules", "assets", "software", "company_cars",
-            "fire_insurance", "access_info", "equipment_status", "excel_management", "statistics",
+            "dashboard", "drink_orders", "work_manual",
+            "expiration_schedules", "software", "company_cars",
+            "fire_insurance", "access_info", "equipment_status",
             "history", "install_files", "hr_list", "scm", "user_management", "settings",
         }
         self.assertTrue(sidebar_keys.issubset(set(MENU_ACCESS_TARGETS)))
@@ -110,7 +110,7 @@ class MenuAccessLogTest(unittest.TestCase):
             self.assertTrue(result.recorded, key)
 
     def test_normal_user_can_record_only_permitted_sidebar_menu(self):
-        user = make_user(permissions=["dashboard", "assets"])
+        user = make_user(permissions=["dashboard"])
         dashboard = MENU_ACCESS_TARGETS["dashboard"]
         self.assertTrue(record_menu_access_log(
             self.db, make_request(), user,

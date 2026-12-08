@@ -5,10 +5,6 @@ import {
   getDashboardNotices,
   getNetworkStatus,
   getRecentActivityLogs,
-  getSoftwareItems,
-  getSoftwareStatsSummary,
-  getStatsSummary,
-  getVehicleSummary,
   updateDashboardNotice,
 } from "../api/client.js";
 import {
@@ -25,27 +21,6 @@ const EMPTY_NOTICE_FORM = {
   admin_password: "",
 };
 
-const EMPTY_ASSET_SUMMARY = {
-  total_assets: 0,
-  in_use_assets: 0,
-  unused_assets: 0,
-  disposed_assets: 0,
-};
-
-const EMPTY_SOFTWARE_SUMMARY = {
-  total_software: 0,
-  perpetual_count: 0,
-  subscription_count: 0,
-  discontinued_count: 0,
-};
-
-const EMPTY_VEHICLE_SUMMARY = {
-  total_vehicles: 0,
-  company_owned_count: 0,
-  lease_count: 0,
-  expiring_soon_count: 0,
-};
-
 const EMPTY_NETWORK_SUMMARY = {
   total: 0,
   ok: 0,
@@ -54,10 +29,6 @@ const EMPTY_NETWORK_SUMMARY = {
 };
 
 function DashboardPage({ onNavigate }) {
-  const [assetSummary, setAssetSummary] = useState(EMPTY_ASSET_SUMMARY);
-  const [softwareSummary, setSoftwareSummary] = useState(EMPTY_SOFTWARE_SUMMARY);
-  const [softwareItems, setSoftwareItems] = useState([]);
-  const [vehicleSummary, setVehicleSummary] = useState(EMPTY_VEHICLE_SUMMARY);
   const [networkStatus, setNetworkStatus] = useState({
     items: [],
     summary: EMPTY_NETWORK_SUMMARY,
@@ -86,46 +57,14 @@ function DashboardPage({ onNavigate }) {
     setDashboardState({ isLoading: true, error: "" });
 
     const [
-      assetResult,
-      softwareResult,
-      softwareItemsResult,
-      vehicleResult,
       networkResult,
       recentLogResult,
       noticesResult,
     ] = await Promise.allSettled([
-      getStatsSummary(),
-      getSoftwareStatsSummary(),
-      getSoftwareItems(),
-      getVehicleSummary(),
       getNetworkStatus(),
       getRecentActivityLogs(30),
       getDashboardNotices(),
     ]);
-
-    if (assetResult.status === "fulfilled") {
-      setAssetSummary({ ...EMPTY_ASSET_SUMMARY, ...(assetResult.value || {}) });
-    } else {
-      setAssetSummary(EMPTY_ASSET_SUMMARY);
-    }
-
-    if (softwareResult.status === "fulfilled") {
-      setSoftwareSummary({ ...EMPTY_SOFTWARE_SUMMARY, ...(softwareResult.value || {}) });
-    } else {
-      setSoftwareSummary(EMPTY_SOFTWARE_SUMMARY);
-    }
-
-    if (softwareItemsResult.status === "fulfilled") {
-      setSoftwareItems(Array.isArray(softwareItemsResult.value) ? softwareItemsResult.value : []);
-    } else {
-      setSoftwareItems([]);
-    }
-
-    if (vehicleResult.status === "fulfilled") {
-      setVehicleSummary({ ...EMPTY_VEHICLE_SUMMARY, ...(vehicleResult.value || {}) });
-    } else {
-      setVehicleSummary(EMPTY_VEHICLE_SUMMARY);
-    }
 
     if (networkResult.status === "fulfilled") {
       const data = networkResult.value || {};
@@ -160,9 +99,6 @@ function DashboardPage({ onNavigate }) {
     setDashboardState({
       isLoading: false,
       error: getDashboardError([
-        assetResult,
-        softwareResult,
-        vehicleResult,
         networkResult,
         recentLogResult,
         noticesResult,
@@ -173,11 +109,6 @@ function DashboardPage({ onNavigate }) {
   useEffect(() => {
     loadDashboard();
   }, [loadDashboard]);
-
-  const softwareExpireSoonCount = useMemo(
-    () => countSoftwareExpiringSoon(softwareItems),
-    [softwareItems],
-  );
 
   const displayedNotices = useMemo(
     () => sortItems(dashboardNotices, SORT_VALUES.latest, {
@@ -278,41 +209,8 @@ function DashboardPage({ onNavigate }) {
         tone: "notice",
         kind: "notices",
       },
-      {
-        title: "자산",
-        tone: "blue",
-        action: "assets",
-        rows: [
-          ["전체 자산", assetSummary.total_assets],
-          ["사용중", assetSummary.in_use_assets],
-          ["미사용", assetSummary.unused_assets],
-          ["폐기", assetSummary.disposed_assets],
-        ],
-      },
-      {
-        title: "SW",
-        tone: "green",
-        action: "software",
-        rows: [
-          ["전체 SW", softwareSummary.total_software],
-          ["영구", softwareSummary.perpetual_count],
-          ["구독", softwareSummary.subscription_count],
-          ["사용중지", softwareSummary.discontinued_count],
-        ],
-      },
-      {
-        title: "법인차량",
-        tone: "amber",
-        action: "vehicles",
-        rows: [
-          ["전체 차량", vehicleSummary.total_vehicles],
-          ["회사 소유", vehicleSummary.company_owned_count],
-          ["리스", vehicleSummary.lease_count],
-          ["만료 임박", vehicleSummary.expiring_soon_count],
-        ],
-      },
     ],
-    [assetSummary, softwareSummary, vehicleSummary],
+    [],
   );
 
   return (
@@ -321,15 +219,9 @@ function DashboardPage({ onNavigate }) {
         <div>
           <span className="section-kicker">Operations Dashboard</span>
           <h2 id="dashboard-title">안녕하세요, 관리자님!</h2>
-          <p>공지사항과 자산, SW, 법인차량의 주요 현황을 확인합니다.</p>
+          <p>공지사항과 최근 변경 이력을 확인합니다.</p>
         </div>
         <div className="dashboard-quick-actions">
-          <button type="button" className="primary-action" onClick={() => onNavigate?.("quick")}>
-            빠른 등록
-          </button>
-          <button type="button" className="secondary-button" onClick={() => onNavigate?.("assets")}>
-            자산 목록
-          </button>
           <button type="button" className="secondary-button" onClick={() => onNavigate?.("software")}>
             SW 현황
           </button>

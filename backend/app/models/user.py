@@ -18,8 +18,8 @@ class User(Base):
     menu_permissions: Mapped[List[str]] = mapped_column(
         JSON,
         nullable=False,
-        default=lambda: ["dashboard", "assets"],
-        server_default='["dashboard", "assets"]',
+        default=lambda: ["dashboard"],
+        server_default='["dashboard"]',
     )
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default="true")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())

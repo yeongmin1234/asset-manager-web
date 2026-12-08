@@ -5,9 +5,9 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 MenuAccessKey = Literal[
-    "dashboard", "drink_orders", "work_manual", "vendor_contacts",
-    "expiration_schedules", "assets", "software", "company_cars",
-    "fire_insurance", "access_info", "equipment_status", "excel_management", "statistics",
+    "dashboard", "drink_orders", "work_manual",
+    "expiration_schedules", "software", "company_cars",
+    "fire_insurance", "access_info", "equipment_status",
     "history", "install_files", "hr_list", "scm", "user_management",
     "settings", "excel_import",
 ]

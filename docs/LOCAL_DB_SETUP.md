@@ -1,5 +1,7 @@
 # Local DB Setup
 
+> 자산 관리, 통계/리포트, 엑셀 관리, 업체연락처 기능은 2026-12-08에 삭제했습니다. 관련 테이블(`assets`, `asset_history`, `categories`, `departments`, `vendor_contacts`)은 마이그레이션 `20261208_0051`에서 삭제하며, 실행 전 백업이 필요합니다. 이 문서의 해당 테이블 설명은 과거 기록입니다.
+
 이 문서는 5-9단계 로컬 PostgreSQL 개발 DB 연결, Alembic migration, seed 데이터 등록, 실제 API CRUD 검증 절차입니다. 운영 NAS DB, 기존 서버/서비스, SCM MySQL에는 접속하지 않습니다. 포트 `80`, `8080`은 사용하지 않습니다.
 
 ## 1. PostgreSQL 설치 확인
@@ -46,10 +48,9 @@ DATABASE_URL=postgresql+psycopg://postgres:YOUR_LOCAL_PASSWORD@127.0.0.1:5432/as
 3. `pip install -r requirements.txt`를 실행합니다.
 4. `python -m compileall app`로 Python 문법을 확인합니다.
 5. `alembic upgrade head`로 migration을 적용합니다.
-6. `python -m app.db.seed`로 기본 선택값을 등록합니다.
-7. `uvicorn app.main:app --reload --host 127.0.0.1 --port 8001`로 backend를 실행합니다.
-8. `cd frontend` 후 `npm run dev`로 frontend를 실행합니다.
-9. 브라우저에서 실제 화면과 API 동작을 검증합니다.
+6. `uvicorn app.main:app --reload --host 127.0.0.1 --port 8010`로 backend를 실행합니다.
+7. `cd frontend` 후 `npm run dev`로 frontend를 실행합니다.
+8. 브라우저에서 실제 화면과 API 동작을 검증합니다.
 
 ## 4. Alembic Migration 실행
 
@@ -89,23 +90,22 @@ alembic current
 ```powershell
 cd backend
 .venv\Scripts\activate
-python -m app.db.seed
 ```
 
-`APP_ENV=production`이면 seed 명령은 실행을 거부합니다. 이미 같은 이름의 category/department가 있으면 중복 insert하지 않습니다.
+seed 명령(`app.db.seed`)은 자산 기능 삭제와 함께 없어졌습니다.
 
 ## 6. Backend 실행
 
 ```powershell
 cd backend
 .venv\Scripts\activate
-uvicorn app.main:app --reload --host 127.0.0.1 --port 8001
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8010
 ```
 
 확인 URL:
 
-- http://127.0.0.1:8001/health
-- http://127.0.0.1:8001/docs
+- http://127.0.0.1:8010/health
+- http://127.0.0.1:8010/docs
 
 로컬 개발 CORS 허용 origin:
 
@@ -129,50 +129,10 @@ Frontend 화면에서 다음 API 호출이 CORS 오류 없이 완료되는지 �
 
 - `GET /health`
 - `GET /health/db`
-- `GET /categories`
-- `GET /departments`
-- `GET /assets`
 
-## 8. 실제 API CRUD 검증 흐름
+## 8. 실제 API 검증 흐름
 
-아래 순서로 Swagger UI 또는 PowerShell `Invoke-RestMethod`에서 확인합니다. 삭제 검증은 새로 만든 검증용 자산에 대해서만 수행하며, 실제 운영 데이터 삭제 명령은 사용하지 않습니다.
-
-1. `GET /health`
-2. `GET /categories`
-3. `GET /departments`
-4. `GET /assets`
-5. `POST /assets` 자산 등록
-6. `GET /assets/{asset_id}` 상세 조회
-7. `PUT /assets/{asset_id}` 수정
-8. `GET /assets/{asset_id}/history` 변경 이력 조회
-9. `PATCH /assets/{asset_id}/dispose` 폐기 처리
-10. `DELETE /assets/{asset_id}` 검증용 자산 soft delete
-11. 삭제 후 `GET /assets/{asset_id}`가 `404` 처리되는지 확인
-
-검증용 등록 payload 예시:
-
-```json
-{
-  "category_id": 1,
-  "department_id": 1,
-  "name": "테스트 노트북",
-  "model_name": "TEST-MODEL",
-  "serial_number": "TEST12345",
-  "purchase_date": null,
-  "purchase_price": null,
-  "user_name": "테스트사용자",
-  "status": "미사용",
-  "note": "로컬 개발 검증용"
-}
-```
-
-오류 검증:
-
-- DB 연결 실패 시 DB 접근 API는 `503`
-- 없는 `asset_id` 조회 시 `404`
-- 잘못된 `serial_number` 입력 시 `422`
-- 중복 `serial_number` 입력 시 `409`
-- 삭제된 자산 상세 조회 시 `404`
+자산 API(`/assets`, `/categories`, `/departments`, `/stats`)는 2026-12-08에 삭제했습니다. 남아 있는 API 목록은 `http://127.0.0.1:8010/docs`에서 확인합니다.
 
 ## 9. 검증 명령어 모음
 
@@ -182,8 +142,7 @@ Backend:
 cd backend
 python -m compileall app
 alembic upgrade head
-python -m app.db.seed
-uvicorn app.main:app --reload --host 127.0.0.1 --port 8001
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8010
 ```
 
 Frontend:

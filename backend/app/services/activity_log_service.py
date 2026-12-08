@@ -6,7 +6,6 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models.activity_log import SystemActivityLog
-from app.models.asset import Asset
 from app.models.beverage_order_record import BeverageOrderRecord
 from app.models.company_vehicle import CompanyVehicle
 from app.models.paju_fire_insurance import PajuFireInsuranceContract
@@ -21,19 +20,6 @@ SOFTWARE_LOG_FIELDS = (
     "quantity",
     "price_amount",
     "expire_date",
-)
-
-ASSET_LOG_FIELDS = (
-    "name",
-    "category_id",
-    "department_name",
-    "location_group",
-    "location_detail",
-    "user_name",
-    "status",
-    "model_name",
-    "purchase_date",
-    "spec_image_path",
 )
 
 VEHICLE_LOG_FIELDS = (
@@ -97,10 +83,6 @@ def serialize_software_activity_data(item: SoftwareItem) -> Dict[str, object]:
     return serialize_model_fields(item, SOFTWARE_LOG_FIELDS)
 
 
-def serialize_asset_activity_data(item: Asset) -> Dict[str, object]:
-    return serialize_model_fields(item, ASSET_LOG_FIELDS)
-
-
 def serialize_vehicle_activity_data(item: CompanyVehicle) -> Dict[str, object]:
     return serialize_model_fields(item, VEHICLE_LOG_FIELDS)
 
@@ -155,33 +137,6 @@ def record_software_activity(
         menu_name="SW 현황",
         action_type=action_type,
         target_type="software",
-        target_id=target_id,
-        target_name=target_name,
-        actor_ip=actor_ip,
-        user_agent=user_agent,
-        summary=summary,
-        before_data=before_data,
-        after_data=after_data,
-    )
-
-
-def record_asset_activity(
-    db: Session,
-    *,
-    action_type: str,
-    target_id: Optional[int],
-    target_name: Optional[str],
-    actor_ip: Optional[str],
-    user_agent: Optional[str],
-    summary: Optional[str] = None,
-    before_data: Optional[Dict[str, object]] = None,
-    after_data: Optional[Dict[str, object]] = None,
-) -> SystemActivityLog:
-    return record_activity_log(
-        db,
-        menu_name="자산 관리",
-        action_type=action_type,
-        target_type="asset",
         target_id=target_id,
         target_name=target_name,
         actor_ip=actor_ip,

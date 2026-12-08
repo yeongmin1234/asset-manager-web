@@ -8,13 +8,11 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.config import BACKEND_DIR, settings
-from app.models.asset import Asset
 from app.models.attachment import Attachment, AttachmentEntityType
 from app.models.company_vehicle import CompanyVehicle
 from app.models.expiration_schedule import ExpirationSchedule
 from app.models.paju_fire_insurance import PajuFireInsuranceContract
 from app.models.user import User
-from app.models.vendor_contact import VendorContact
 from app.models.work_manual import WorkManual
 from app.services.activity_log_service import record_activity_log
 
@@ -52,32 +50,24 @@ BLOCKED_ATTACHMENT_EXTENSIONS = {
     ".msi",
 }
 ENTITY_FOLDER_MAP = {
-    AttachmentEntityType.ASSET: "assets",
-    AttachmentEntityType.VENDOR_CONTACT: "vendor_contacts",
     AttachmentEntityType.WORK_MANUAL: "work_manuals",
     AttachmentEntityType.COMPANY_CAR: "company_cars",
     AttachmentEntityType.FIRE_INSURANCE: "fire_insurance",
     AttachmentEntityType.EXPIRATION_SCHEDULE: "expiration_schedules",
 }
 ENTITY_PERMISSION_MAP = {
-    AttachmentEntityType.ASSET: "assets",
-    AttachmentEntityType.VENDOR_CONTACT: "vendor_contacts",
     AttachmentEntityType.WORK_MANUAL: "work_manual",
     AttachmentEntityType.COMPANY_CAR: "company_cars",
     AttachmentEntityType.FIRE_INSURANCE: "fire_insurance",
     AttachmentEntityType.EXPIRATION_SCHEDULE: "expiration_schedules",
 }
 ENTITY_MODEL_MAP = {
-    AttachmentEntityType.ASSET: Asset,
-    AttachmentEntityType.VENDOR_CONTACT: VendorContact,
     AttachmentEntityType.WORK_MANUAL: WorkManual,
     AttachmentEntityType.COMPANY_CAR: CompanyVehicle,
     AttachmentEntityType.FIRE_INSURANCE: PajuFireInsuranceContract,
     AttachmentEntityType.EXPIRATION_SCHEDULE: ExpirationSchedule,
 }
 ENTITY_MENU_NAME_MAP = {
-    AttachmentEntityType.ASSET: "자산 관리",
-    AttachmentEntityType.VENDOR_CONTACT: "업체연락처",
     AttachmentEntityType.WORK_MANUAL: "업무설명서",
     AttachmentEntityType.COMPANY_CAR: "법인차량 관리",
     AttachmentEntityType.FIRE_INSURANCE: "파주화재보험",

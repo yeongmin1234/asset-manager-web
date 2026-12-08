@@ -18,7 +18,7 @@ def make_user(role="admin"):
 
 
 def make_request():
-    return Request({"type": "http", "method": "PATCH", "path": "/menu-visibility/statistics", "headers": [], "client": ("127.0.0.1", 1), "server": ("test", 8010), "scheme": "http", "query_string": b""})
+    return Request({"type": "http", "method": "PATCH", "path": "/menu-visibility/software", "headers": [], "client": ("127.0.0.1", 1), "server": ("test", 8010), "scheme": "http", "query_string": b""})
 
 
 class MenuVisibilityTest(unittest.TestCase):
@@ -37,10 +37,10 @@ class MenuVisibilityTest(unittest.TestCase):
 
     def test_admin_can_hide_and_show_menu_with_audit_log(self):
         with patch("app.api.routers.menu_visibility.record_audit_log") as audit:
-            hidden = update_menu_visibility("statistics", MenuVisibilityUpdate(visible=False), make_request(), self.db, make_user())
-            shown = update_menu_visibility("statistics", MenuVisibilityUpdate(visible=True), make_request(), self.db, make_user())
-        self.assertFalse(hidden.visibility["statistics"])
-        self.assertTrue(shown.visibility["statistics"])
+            hidden = update_menu_visibility("software", MenuVisibilityUpdate(visible=False), make_request(), self.db, make_user())
+            shown = update_menu_visibility("software", MenuVisibilityUpdate(visible=True), make_request(), self.db, make_user())
+        self.assertFalse(hidden.visibility["software"])
+        self.assertTrue(shown.visibility["software"])
         self.assertEqual(audit.call_count, 2)
         first = audit.call_args_list[0].kwargs
         self.assertEqual(first["before_data"]["visible"], True)
@@ -48,17 +48,17 @@ class MenuVisibilityTest(unittest.TestCase):
         self.assertEqual(first["changed_fields"], ["visible"])
 
     def test_online_visibility_is_independent_of_existing_setting(self):
-        self.db.add(MenuVisibilitySetting(menu_key="statistics", visible=False))
+        self.db.add(MenuVisibilitySetting(menu_key="software", visible=False))
         self.db.commit()
         with patch("app.api.routers.menu_visibility.record_audit_log"):
             hidden = update_menu_visibility("online_recall", MenuVisibilityUpdate(visible=False), make_request(), self.db, make_user())
             shown = update_menu_visibility("online_home", MenuVisibilityUpdate(visible=True), make_request(), self.db, make_user())
         self.assertFalse(hidden.visibility["online_recall"])
         self.assertTrue(shown.visibility["online_home"])
-        self.assertFalse(shown.visibility["statistics"])
+        self.assertFalse(shown.visibility["software"])
 
     def test_always_visible_menus_cannot_be_hidden(self):
-        for menu_key in ("dashboard", "assets", "settings"):
+        for menu_key in ("dashboard", "settings"):
             with self.assertRaises(HTTPException) as context:
                 update_menu_visibility(menu_key, MenuVisibilityUpdate(visible=False), make_request(), self.db, make_user())
             self.assertEqual(context.exception.status_code, 400)

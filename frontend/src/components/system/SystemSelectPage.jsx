@@ -6,7 +6,7 @@ const SYSTEMS = [
     id: "dashboard",
     icon: "▣",
     title: "자산관리 시스템",
-    description: "자산 관리, 온라인 TEAM, 리콜, 발주 등 사내 업무를 통합 관리합니다.",
+    description: "온라인 TEAM, 리콜, 발주 등 사내 업무를 통합 관리합니다.",
   },
   {
     id: "scm-app",

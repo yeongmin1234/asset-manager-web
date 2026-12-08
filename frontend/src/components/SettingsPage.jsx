@@ -226,7 +226,7 @@ function SettingsPage({
             </div>
             {menuVisibilityError ? <p className="settings-inline-error">{menuVisibilityError}</p> : null}
             <p className="settings-muted">
-              대시보드, 자산 관리, 설정 메뉴는 항상 표시됩니다.
+              대시보드, 설정 메뉴는 항상 표시됩니다.
             </p>
           </SettingsCard>
         );
@@ -290,7 +290,7 @@ function SettingsPage({
               </div>
               <p className="settings-muted">
                 {isAdminConfigured
-                  ? "대시보드와 자산 관리는 보호 대상에서 제외했습니다. 설정 메뉴 보호는 접근 차단 위험이 있어 기본 OFF를 권장합니다."
+                  ? "대시보드는 보호 대상에서 제외했습니다. 설정 메뉴 보호는 접근 차단 위험이 있어 기본 OFF를 권장합니다."
                   : "저장된 보호 ON 값이 있어도 관리자 비밀번호가 설정되기 전에는 실제 보호가 적용되지 않습니다."}
               </p>
             </SettingsCard>

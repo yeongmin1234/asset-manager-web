@@ -50,9 +50,6 @@ class AiIntentServiceTest(unittest.TestCase):
         self.assertEqual(result.intent, "inventory_item_code")
         self.assertEqual(result.entities["item_code"], "ABC-123")
 
-    def test_asset_search(self):
-        self.assertEqual(analyze_intent("홍길동 노트북 자산 알려줘").intent, "asset_search")
-
     def test_vehicle_search(self):
         self.assertEqual(analyze_intent("37마0788 차량 정보 알려줘").intent, "vehicle_search")
 

@@ -52,7 +52,6 @@ INTENT_RULES: List[IntentRule] = sorted(
         IntentRule("vehicle_expiration", ("보험 만료", "리스 만료", "이번 달 보험", "다음 달 보험", "만료 차량"), 70, "period"),
         IntentRule("vehicle_search", ("법인차량", "차량번호", "차량", "자동차"), 60),
         IntentRule("inspection_schedule", ("점검", "만료", "일정"), 50, "period"),
-        IntentRule("asset_search", ("자산", "노트북", "모니터", "장비", "시리얼번호", "모델명"), 40),
         IntentRule("help", ("도움말", "사용법", "뭐 할 수 있어", "가능한 기능", "명령어"), 30),
         IntentRule("greeting", ("안녕", "안녕하세요", "반가워", "도와줘"), 20),
     ],

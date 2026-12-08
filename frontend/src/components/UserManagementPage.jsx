@@ -20,7 +20,7 @@ const EMPTY_CREATE_FORM = {
   name: "",
   password: "",
   role: "user",
-  menu_permissions: ["dashboard", "assets"],
+  menu_permissions: ["dashboard"],
 };
 
 

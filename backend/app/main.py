@@ -36,14 +36,12 @@ from app.api.routers import (
     server_operations,
     sidebar_menu_labels,
     software,
-    stats,
     users,
-    vendor_contacts,
     vehicle_insurance_histories,
     visitors,
     work_manuals,
 )
-from app.routers import assets, categories, departments, health
+from app.routers import health
 from app.services.inventory_scheduler_service import get_inventory_scheduler
 from app.services.download_service import DownloadMiddleware, router as downloads_router
 
@@ -100,21 +98,14 @@ admin_only = [Depends(require_admin)]
 app.include_router(sidebar_menu_labels.router, dependencies=authenticated_user)
 app.include_router(menu_visibility.router, dependencies=authenticated_user)
 
-assets_access = [Depends(require_menu_permission("assets"))]
 dashboard_access = [Depends(require_menu_permission("dashboard"))]
-stats_access = [Depends(require_menu_permission("dashboard", "statistics"))]
 
 # User-facing routes are readable only when the account has the matching menu permission.
 # Non-safe methods remain admin-only inside require_menu_permission.
-app.include_router(categories.router, dependencies=assets_access)
-app.include_router(departments.router, dependencies=assets_access)
-app.include_router(assets.router, dependencies=assets_access)
-app.include_router(stats.router, dependencies=stats_access)
 app.include_router(beverage_orders.router, dependencies=[Depends(require_menu_permission("drink_orders"))])
 app.include_router(dashboard_notices.router, dependencies=dashboard_access)
 app.include_router(expiration_schedules.router, dependencies=[Depends(require_menu_permission("expiration_schedules"))])
 app.include_router(work_manuals.router, dependencies=[Depends(require_menu_permission("work_manual"))])
-app.include_router(vendor_contacts.router, dependencies=[Depends(require_menu_permission("vendor_contacts"))])
 app.include_router(hr_accounts.router, dependencies=[Depends(require_menu_permission("hr_list"))])
 app.include_router(recall_preview.router)
 app.include_router(recall_targets.router)

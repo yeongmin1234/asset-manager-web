@@ -10,14 +10,11 @@ ALLOWED_MENU_PERMISSIONS = {
     "drink_orders",
     "expiration_schedules",
     "work_manual",
-    "vendor_contacts",
-    "assets",
     "software",
     "company_cars",
     "fire_insurance",
     "access_info",
     "equipment_status",
-    "statistics",
     "changelog",
     "hr_list",
     "online_home",
@@ -26,13 +23,15 @@ ALLOWED_MENU_PERMISSIONS = {
     "scm_app",
 }
 
+# Permissions for removed menus (asset management, statistics, vendor contacts).
+# Stored values are dropped silently so existing accounts keep loading.
+REMOVED_MENU_PERMISSIONS = {"assets", "vendor_contacts", "vendor-contacts", "statistics", "stats"}
+
 LEGACY_MENU_PERMISSION_MAP = {
     "beverage-orders": "drink_orders",
     "work-manuals": "work_manual",
-    "vendor-contacts": "vendor_contacts",
     "vehicles": "company_cars",
     "paju-fire-insurance": "fire_insurance",
-    "stats": "statistics",
     "history": "changelog",
 }
 
@@ -40,6 +39,8 @@ LEGACY_MENU_PERMISSION_MAP = {
 def normalize_menu_permissions(values: List[str]) -> List[str]:
     normalized_values = []
     for value in values:
+        if value in REMOVED_MENU_PERMISSIONS:
+            continue
         if value == "network":
             normalized_values.extend(["access_info", "equipment_status"])
         else:
@@ -55,7 +56,7 @@ class UserCreate(BaseModel):
     name: str = Field(..., min_length=1, max_length=100)
     password: str = Field(..., min_length=8, max_length=200)
     role: UserRole = "user"
-    menu_permissions: List[str] = Field(default_factory=lambda: ["dashboard", "assets"])
+    menu_permissions: List[str] = Field(default_factory=lambda: ["dashboard"])
 
     @field_validator("username", "name")
     @classmethod

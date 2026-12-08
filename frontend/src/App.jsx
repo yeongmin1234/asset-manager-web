@@ -1,22 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  createCategory,
-  createAsset,
-  downloadAssetsExcel,
   getAdminStatus,
-  getAssets,
-  getCategories,
   getDatabaseHealth,
-  getDepartments,
   getExpirationScheduleSummary,
   getHealth,
   issueScmHandoff,
   getMenuVisibility,
   getRecentActivityLogs,
-  getStatsByCategory,
-  getStatsByDepartment,
-  getStatsMonthly,
-  getStatsSummary,
   getVisitorsSummary,
   pingVisitor,
   resetAdminPassword,
@@ -27,21 +17,12 @@ import {
 import AdminAuthModal from "./components/AdminAuthModal.jsx";
 import AdminPasswordResetModal from "./components/AdminPasswordResetModal.jsx";
 import AccessInfoPage from "./components/AccessInfoPage.jsx";
-import AssetDetail from "./components/AssetDetail.jsx";
-import AssetForm from "./components/AssetForm.jsx";
-import AssetList from "./components/AssetList.jsx";
-import CategoryCreateModal from "./components/CategoryCreateModal.jsx";
-import CategoryStats from "./components/CategoryStats.jsx";
 import BeverageOrderPage from "./components/BeverageOrderPage.jsx";
 import DashboardPage from "./components/DashboardPage.jsx";
-import DepartmentStats from "./components/DepartmentStats.jsx";
 import ExpirationSchedulePage, { formatDaysLeft, getCategoryLabel, openExpirationScheduleFilter } from "./components/ExpirationSchedulePage.jsx";
-import AssetExcelTools from "./components/AssetExcelTools.jsx";
-import FilterBar from "./components/FilterBar.jsx";
 import HistoryPage from "./components/HistoryPage.jsx";
 import HrAccountListPage from "./components/HrAccountListPage.jsx";
 import InstallLibraryPage from "./components/InstallLibraryPage.jsx";
-import MonthlyStats from "./components/MonthlyStats.jsx";
 import NetworkStatusPage from "./components/NetworkStatusPage.jsx";
 import OnlineTeamHomePage from "./components/online/OnlineTeamHomePage.jsx";
 import OrderManagementPage from "./components/online/OrderManagementPage.jsx";
@@ -50,7 +31,6 @@ import RecallManagementPage from "./components/online/RecallManagementPage.jsx";
 import PajuFireInsurancePage from "./components/PajuFireInsurancePage.jsx";
 import PortalSidebar, { MENU_ITEMS } from "./components/PortalSidebar.jsx";
 import { DEFAULT_MENU_VISIBILITY } from "./config/menuDefinitions.js";
-import QuickAssetForm from "./components/QuickAssetForm.jsx";
 import RecentActivityPanel from "./components/RecentActivityPanel.jsx";
 import ScmPage from "./components/ScmPage.jsx";
 import ScmSiteLayout from "./components/scm/ScmSiteLayout.jsx";
@@ -59,36 +39,12 @@ import SystemSelectPage from "./components/system/SystemSelectPage.jsx";
 import ServerStatusPopover from "./components/ServerStatusPopover.jsx";
 import SettingsPage from "./components/SettingsPage.jsx";
 import SoftwarePage from "./components/SoftwarePage.jsx";
-import StatsSummary from "./components/StatsSummary.jsx";
 import VehiclePage from "./components/VehiclePage.jsx";
-import VendorContactsPage from "./components/VendorContactsPage.jsx";
 import WorkManualPage from "./components/WorkManualPage.jsx";
-import {
-  ASSET_SORT_OPTIONS,
-  SORT_VALUES,
-  SortSelect,
-  sortItems,
-} from "./utils/sortOptions.jsx";
 import { canAccessSection, getAllowedSectionIds } from "./utils/menuPermissions.js";
 import useMenuAccessLog from "./hooks/useMenuAccessLog.js";
 import "./styles/app.css";
 import "./styles/action-controls.css";
-
-const INITIAL_FILTERS = {
-  keyword: "",
-  status: "",
-  category_id: "",
-  location_group: "",
-  department_id: "",
-};
-
-const INITIAL_STATS_SUMMARY = {
-  total_assets: 0,
-  in_use_assets: 0,
-  unused_assets: 0,
-  disposed_assets: 0,
-  total_purchase_amount: 0,
-};
 
 const SIDEBAR_COLLAPSED_STORAGE_KEY = "assetManager.sidebarCollapsed";
 const PROTECTED_MENU_STORAGE_KEY = "assetManager.protectedMenus";
@@ -111,18 +67,14 @@ const DEFAULT_PROTECTED_MENUS = {
 };
 const MENU_LABELS = {
   dashboard: "대시보드",
-  assets: "자산 관리",
   software: "SW 현황",
   vehicles: "법인차량 관리",
   "paju-fire-insurance": "파주화재보험",
   "beverage-orders": "음료주문기록",
   "work-manuals": "업무설명서",
-  "vendor-contacts": "업체연락처",
   expiration_schedules: "점검·만료 관리",
   "access-info": "접속정보 관리",
   "equipment-status": "장비 현황",
-  excel: "엑셀 관리",
-  stats: "통계 / 리포트",
   history: "변경 이력",
   "install-library": "설치자료실",
   "hr-list": "인사업무 리스트",
@@ -183,44 +135,6 @@ function App({ currentUser, onLogout }) {
   const [notificationLogs, setNotificationLogs] = useState([]);
   const [notificationState, setNotificationState] = useState({ error: "", isLoading: false });
   const notificationRef = useRef(null);
-  const [filters, setFilters] = useState(INITIAL_FILTERS);
-  const [assets, setAssets] = useState([]);
-  const [statsSummary, setStatsSummary] = useState(INITIAL_STATS_SUMMARY);
-  const [statsState, setStatsState] = useState({ isLoading: false, error: "" });
-  const [categoryStats, setCategoryStats] = useState([]);
-  const [categoryStatsState, setCategoryStatsState] = useState({
-    isLoading: false,
-    error: "",
-  });
-  const [departmentStats, setDepartmentStats] = useState([]);
-  const [departmentStatsState, setDepartmentStatsState] = useState({
-    isLoading: false,
-    error: "",
-  });
-  const [monthlyStats, setMonthlyStats] = useState([]);
-  const [monthlyStatsState, setMonthlyStatsState] = useState({
-    isLoading: false,
-    error: "",
-  });
-  const [categories, setCategories] = useState([]);
-  const [departments, setDepartments] = useState([]);
-  const [assetState, setAssetState] = useState({ isLoading: false, error: "" });
-  const [exportState, setExportState] = useState({ isLoading: false, error: "" });
-  const [lookupState, setLookupState] = useState({
-    isLoading: false,
-    categoryError: "",
-    departmentError: "",
-  });
-  const [categoryCreateState, setCategoryCreateState] = useState({
-    isOpen: false,
-    isSubmitting: false,
-    error: "",
-  });
-  const [isFormOpen, setIsFormOpen] = useState(false);
-  const [formError, setFormError] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [selectedAssetId, setSelectedAssetId] = useState(null);
-  const [sortValue, setSortValue] = useState(SORT_VALUES.latest);
   const [activeSection, setActiveSection] = useState(() => getSectionFromPath());
   const [currentPath, setCurrentPath] = useState(() => window.location.pathname);
   const [settingsTab, setSettingsTab] = useState(() => getSettingsTabFromLocation());
@@ -254,31 +168,6 @@ function App({ currentUser, onLogout }) {
       .catch(() => { if (active) setMenuVisibilityError("메뉴 표시 설정을 불러오지 못했습니다."); });
     return () => { active = false; };
   }, [currentUser?.id]);
-
-  const activeFilters = useMemo(
-    () => ({
-      keyword: filters.keyword.trim(),
-      status: filters.status,
-      category_id: filters.category_id,
-      location_group: filters.location_group,
-      department_id: filters.department_id,
-    }),
-    [filters],
-  );
-
-  const hasActiveFilters = useMemo(
-    () => Object.values(activeFilters).some((value) => value !== ""),
-    [activeFilters],
-  );
-
-  const displayedAssets = useMemo(
-    () => sortItems(assets, sortValue, {
-      created: ["created_at", "registered_at", "purchase_date"],
-      updated: ["updated_at", "created_at"],
-      name: ["name", "asset_name"],
-    }),
-    [assets, sortValue],
-  );
 
   const loadAdminStatus = useCallback(async () => {
     try {
@@ -363,132 +252,11 @@ function App({ currentUser, onLogout }) {
     }
   }, [isAdmin]);
 
-  const loadLookups = useCallback(async () => {
-    setLookupState({ isLoading: true, categoryError: "", departmentError: "" });
-    try {
-      const [categoryResult, departmentResult] = await Promise.allSettled([
-        getCategories(),
-        getDepartments(),
-      ]);
-
-      const categoryData =
-        categoryResult.status === "fulfilled"
-          ? categoryResult.value
-          : [];
-      const departmentData =
-        departmentResult.status === "fulfilled"
-          ? departmentResult.value
-          : [];
-
-      setCategories(categoryData);
-      setDepartments(departmentData);
-      setLookupState({
-        isLoading: false,
-        categoryError:
-          categoryResult.status === "rejected" ? categoryResult.reason.message : "",
-        departmentError:
-          departmentResult.status === "rejected" ? departmentResult.reason.message : "",
-      });
-    } catch (error) {
-      setCategories([]);
-      setDepartments([]);
-      setLookupState({
-        isLoading: false,
-        categoryError: error.message,
-        departmentError: error.message,
-      });
-    }
-  }, []);
-
-  const loadAssets = useCallback(async () => {
-    setAssetState({ isLoading: true, error: "" });
-    try {
-      const data = await getAssets(activeFilters);
-      const nextAssets = Array.isArray(data) ? data : [];
-      setAssets(nextAssets);
-      setSelectedAssetId((currentId) => {
-        if (!currentId || nextAssets.some((asset) => asset.id === currentId)) {
-          return currentId;
-        }
-        return null;
-      });
-      setAssetState({ isLoading: false, error: "" });
-    } catch (error) {
-      setAssets([]);
-      setSelectedAssetId(null);
-      setAssetState({ isLoading: false, error: error.message });
-    } finally {
-      setAssetState((current) => ({
-        ...current,
-        isLoading: false,
-      }));
-    }
-  }, [activeFilters]);
-
-  const loadStats = useCallback(async () => {
-    setStatsState({ isLoading: true, error: "" });
-    setCategoryStatsState({ isLoading: true, error: "" });
-    setDepartmentStatsState({ isLoading: true, error: "" });
-    setMonthlyStatsState({ isLoading: true, error: "" });
-
-    const [summaryResult, categoryResult, departmentResult, monthlyResult] =
-      await Promise.allSettled([
-        getStatsSummary(),
-        getStatsByCategory(),
-        getStatsByDepartment(),
-        getStatsMonthly(),
-      ]);
-
-    if (summaryResult.status === "fulfilled") {
-      setStatsSummary({ ...INITIAL_STATS_SUMMARY, ...(summaryResult.value || {}) });
-      setStatsState({ isLoading: false, error: "" });
-    } else {
-      setStatsSummary(INITIAL_STATS_SUMMARY);
-      setStatsState({ isLoading: false, error: summaryResult.reason.message });
-    }
-
-    if (categoryResult.status === "fulfilled") {
-      setCategoryStats(Array.isArray(categoryResult.value) ? categoryResult.value : []);
-      setCategoryStatsState({ isLoading: false, error: "" });
-    } else {
-      setCategoryStats([]);
-      setCategoryStatsState({
-        isLoading: false,
-        error: categoryResult.reason.message,
-      });
-    }
-
-    if (departmentResult.status === "fulfilled") {
-      setDepartmentStats(
-        Array.isArray(departmentResult.value) ? departmentResult.value : [],
-      );
-      setDepartmentStatsState({ isLoading: false, error: "" });
-    } else {
-      setDepartmentStats([]);
-      setDepartmentStatsState({
-        isLoading: false,
-        error: departmentResult.reason.message,
-      });
-    }
-
-    if (monthlyResult.status === "fulfilled") {
-      setMonthlyStats(Array.isArray(monthlyResult.value) ? monthlyResult.value : []);
-      setMonthlyStatsState({ isLoading: false, error: "" });
-    } else {
-      setMonthlyStats([]);
-      setMonthlyStatsState({
-        isLoading: false,
-        error: monthlyResult.reason.message,
-      });
-    }
-  }, []);
-
   useEffect(() => {
     checkBackend();
     loadAdminStatus();
-    loadLookups();
     refreshVisitors();
-  }, [checkBackend, loadAdminStatus, loadLookups, refreshVisitors]);
+  }, [checkBackend, loadAdminStatus, refreshVisitors]);
 
   useEffect(() => {
     const intervalId = window.setInterval(refreshVisitors, 30000);
@@ -549,128 +317,8 @@ function App({ currentUser, onLogout }) {
     };
   }, [isNotificationOpen]);
 
-  useEffect(() => {
-    loadAssets();
-  }, [loadAssets]);
-
-  useEffect(() => {
-    loadStats();
-  }, [loadStats]);
-
-  const handleCreateAsset = async (payload) => {
-    setIsSubmitting(true);
-    setFormError("");
-
-    try {
-      await createAsset(payload);
-      setIsFormOpen(false);
-      await Promise.all([loadAssets(), loadStats()]);
-      return true;
-    } catch (error) {
-      setFormError(error.message);
-      return false;
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  const handleQuickCreateAsset = async (payload) => {
-    await createAsset(payload);
-    await Promise.all([loadAssets(), loadStats()]);
-  };
-
-  const handleAssetUpdated = async (assetId) => {
-    await Promise.all([loadAssets(), loadStats()]);
-    setSelectedAssetId(assetId);
-  };
-
-  const handleAssetDeleted = async () => {
-    setSelectedAssetId(null);
-    await Promise.all([loadAssets(), loadStats()]);
-  };
-
-  const handleResetFilters = () => {
-    setFilters(INITIAL_FILTERS);
-  };
-
-  const handleCategoryTabSelect = (categoryId) => {
-    setFilters((current) => ({
-      ...current,
-      category_id: categoryId,
-    }));
-  };
-
-  const handleLocationTabSelect = (locationGroup) => {
-    setFilters((current) => ({
-      ...current,
-      location_group: locationGroup,
-    }));
-  };
-
-  const handleCreateCategory = async (name) => {
-    const trimmedName = name.trim();
-    if (!trimmedName) {
-      setCategoryCreateState((current) => ({
-        ...current,
-        error: "분류명을 입력해주세요.",
-      }));
-      return false;
-    }
-
-    const hasDuplicate = categories.some(
-      (category) => category.name.trim().toLowerCase() === trimmedName.toLowerCase(),
-    );
-    if (hasDuplicate) {
-      setCategoryCreateState((current) => ({
-        ...current,
-        error: "이미 존재하는 분류명입니다.",
-      }));
-      return false;
-    }
-
-    setCategoryCreateState((current) => ({
-      ...current,
-      isSubmitting: true,
-      error: "",
-    }));
-
-    try {
-      const created = await createCategory({ name: trimmedName });
-      setCategories((current) => [...current, created]);
-      setFilters((current) => ({
-        ...current,
-        category_id: String(created.id),
-      }));
-      setCategoryCreateState({ isOpen: false, isSubmitting: false, error: "" });
-      await loadLookups();
-      return true;
-    } catch (error) {
-      setCategoryCreateState((current) => ({
-        ...current,
-        isSubmitting: false,
-        error: error.message,
-      }));
-      return false;
-    }
-  };
-
-  const handleExportExcel = async () => {
-    setExportState({ isLoading: true, error: "" });
-    try {
-      await downloadAssetsExcel(activeFilters, {
-        onTransferError: (message) => setExportState((current) => ({ ...current, error: message })),
-      });
-    } catch (error) {
-      setExportState((current) => ({ ...current, error: error.message }));
-    } finally {
-      setExportState((current) => ({ ...current, isLoading: false }));
-    }
-  };
-
   const handleNavigate = (sectionId) => {
     const sectionMap = {
-      quick: "assets",
-      reports: "stats",
       activity: "history",
     };
     const nextSection = sectionMap[sectionId] || sectionId;
@@ -772,18 +420,6 @@ function App({ currentUser, onLogout }) {
     if (window.location.pathname !== nextPath) window.history.pushState({}, "", nextPath);
     setCurrentPath(nextPath);
     setAccessDeniedSection("");
-  };
-
-  const handlePortalSearchKeyDown = (event) => {
-    if (event.key !== "Enter") {
-      return;
-    }
-    event.preventDefault();
-    const keyword = filters.keyword.trim();
-    if (!keyword) {
-      return;
-    }
-    navigateToSection("assets");
   };
 
   const handleProtectedMenuChange = (menuId, isProtected) => {
@@ -912,127 +548,6 @@ function App({ currentUser, onLogout }) {
     }
   };
 
-  const renderStatsReports = (className = "portal-report-grid") => (
-    <section className={className}>
-      <CategoryStats
-        items={categoryStats}
-        isLoading={categoryStatsState.isLoading}
-        error={categoryStatsState.error}
-      />
-
-      <DepartmentStats
-        items={departmentStats}
-        isLoading={departmentStatsState.isLoading}
-        error={departmentStatsState.error}
-      />
-
-      <MonthlyStats
-        items={monthlyStats}
-        isLoading={monthlyStatsState.isLoading}
-        error={monthlyStatsState.error}
-      />
-    </section>
-  );
-
-  const renderAssetManagement = () => (
-    <section className="content-panel portal-assets-panel">
-      <div className="section-heading">
-        <div>
-          <h2>자산 관리</h2>
-          <p>빠른 등록과 검색/필터로 등록 자산을 관리합니다.</p>
-        </div>
-        {(lookupState.categoryError || lookupState.departmentError) && (
-          <span className="lookup-warning">
-            분류/부서 선택값을 불러오지 못했습니다.
-          </span>
-        )}
-      </div>
-
-      {isAdmin ? <QuickAssetForm
-        categories={categories}
-        departments={departments}
-        isCategoryDisabled={
-          lookupState.isLoading ||
-          Boolean(lookupState.categoryError) ||
-          categories.length === 0
-        }
-        onSubmit={handleQuickCreateAsset}
-        onOpenDetailedCreate={() => {
-          setFormError("");
-          setIsFormOpen(true);
-        }}
-      /> : null}
-
-      <FilterBar
-        canManage={isAdmin}
-        filters={filters}
-        categories={categories}
-        departments={departments}
-        isLookupDisabled={Boolean(
-          lookupState.categoryError && lookupState.departmentError,
-        )}
-        onFilterChange={setFilters}
-        onRefresh={() => {
-          loadLookups();
-          loadAssets();
-          loadStats();
-        }}
-        onReset={handleResetFilters}
-        onOpenCreate={() => {
-          setFormError("");
-          setIsFormOpen(true);
-        }}
-        isLoading={assetState.isLoading}
-        hasActiveFilters={hasActiveFilters}
-        sortControl={
-          <SortSelect
-            value={sortValue}
-            options={ASSET_SORT_OPTIONS}
-            onChange={setSortValue}
-          />
-        }
-      />
-
-      <AssetList
-        assets={displayedAssets}
-        isLoading={assetState.isLoading}
-        error={assetState.error}
-        hasActiveFilters={hasActiveFilters}
-        selectedAssetId={selectedAssetId}
-        onSelectAsset={setSelectedAssetId}
-        categories={categories}
-        activeCategoryId={filters.category_id}
-        onCategorySelect={handleCategoryTabSelect}
-        activeLocationGroup={filters.location_group}
-        onLocationSelect={handleLocationTabSelect}
-        onOpenCategoryCreate={() =>
-          setCategoryCreateState({ isOpen: true, isSubmitting: false, error: "" })
-        }
-      />
-    </section>
-  );
-
-  const renderExcelManagement = () => (
-    <section className="content-panel portal-excel-panel">
-      <div className="section-heading">
-        <div>
-          <h2>엑셀 관리</h2>
-          <p>
-            엑셀 양식을 내려받아 작성한 뒤 업로드하여 여러 자산을 한 번에 등록할 수
-            있습니다.
-          </p>
-        </div>
-      </div>
-
-      <AssetExcelTools
-        onImportCommitted={() => Promise.all([loadLookups(), loadAssets(), loadStats()])}
-        onExportExcel={handleExportExcel}
-        isExporting={exportState.isLoading}
-        exportError={exportState.error}
-      />
-    </section>
-  );
-
   const renderReadyCard = (title, description) => (
     <section className="settings-placeholder portal-ready-card">
       <h2>{title}</h2>
@@ -1051,10 +566,6 @@ function App({ currentUser, onLogout }) {
         </section>
       );
     }
-    if (activeSection === "assets") {
-      return renderAssetManagement();
-    }
-
     if (activeSection === "online-home") {
       return <OnlineTeamHomePage onNavigate={handleNavigate} />;
     }
@@ -1075,16 +586,8 @@ function App({ currentUser, onLogout }) {
       return <WorkManualPage currentUser={currentUser} initialManualId={getWorkManualIdFromPath()} />;
     }
 
-    if (activeSection === "vendor-contacts") {
-      return <VendorContactsPage currentUser={currentUser} />;
-    }
-
     if (activeSection === "expiration_schedules") {
       return <ExpirationSchedulePage currentUser={currentUser} />;
-    }
-
-    if (activeSection === "excel") {
-      return renderExcelManagement();
     }
 
     if (activeSection === "software") {
@@ -1105,23 +608,6 @@ function App({ currentUser, onLogout }) {
 
     if (activeSection === "equipment-status") {
       return <NetworkStatusPage />;
-    }
-
-    if (activeSection === "stats") {
-      return (
-        <div className="portal-stats-page">
-          <div className="portal-screen-heading">
-            <h2>통계 / 리포트</h2>
-            <p>자산 현황과 분류, 부서, 월별 흐름을 확인합니다.</p>
-          </div>
-          <StatsSummary
-            summary={statsSummary}
-            isLoading={statsState.isLoading}
-            error={statsState.error}
-          />
-          {renderStatsReports()}
-        </div>
-      );
     }
 
     if (activeSection === "history") {
@@ -1237,15 +723,6 @@ function App({ currentUser, onLogout }) {
           >
             ☰
           </button>
-          <label className="portal-search" aria-label="통합 검색">
-            <span aria-hidden="true">⌕</span>
-            <input
-              value={filters.keyword}
-              onChange={(event) => setFilters({ ...filters, keyword: event.target.value })}
-              onKeyDown={handlePortalSearchKeyDown}
-              placeholder="자산 검색 (제품명, 시리얼번호, 모델명)"
-            />
-          </label>
           <div className="portal-topbar-actions">
             <ServerStatusPopover
               isOpen={isServerStatusOpen}
@@ -1305,14 +782,9 @@ function App({ currentUser, onLogout }) {
           className={
             activeSection === "settings"
               ? "portal-content portal-content-settings"
-              : activeSection === "stats"
-              ? "portal-content portal-content-stats"
-              : activeSection === "excel"
-                || activeSection === "assets"
-                || activeSection === "dashboard"
+              : activeSection === "dashboard"
                 || activeSection === "beverage-orders"
                 || activeSection === "work-manuals"
-                || activeSection === "vendor-contacts"
                 || activeSection === "expiration_schedules"
                 || activeSection === "software"
                 || activeSection === "vehicles"
@@ -1341,7 +813,7 @@ function App({ currentUser, onLogout }) {
           )}
           <main className="portal-main">{renderActiveSection()}</main>
 
-          {activeSection !== "assets" && activeSection !== "dashboard" && activeSection !== "beverage-orders" && activeSection !== "work-manuals" && activeSection !== "vendor-contacts" && activeSection !== "expiration_schedules" && activeSection !== "excel" && activeSection !== "software" && activeSection !== "vehicles" && activeSection !== "paju-fire-insurance" && activeSection !== "access-info" && activeSection !== "equipment-status" && activeSection !== "install-library" && activeSection !== "hr-list" && activeSection !== "online-home" && activeSection !== "online-recall" && activeSection !== "online-order" && activeSection !== "scm" && activeSection !== "users" && (
+          {activeSection !== "dashboard" && activeSection !== "beverage-orders" && activeSection !== "work-manuals" && activeSection !== "expiration_schedules" && activeSection !== "software" && activeSection !== "vehicles" && activeSection !== "paju-fire-insurance" && activeSection !== "access-info" && activeSection !== "equipment-status" && activeSection !== "install-library" && activeSection !== "hr-list" && activeSection !== "online-home" && activeSection !== "online-recall" && activeSection !== "online-order" && activeSection !== "scm" && activeSection !== "users" && (
             <aside className="portal-aside">
               <RecentActivityPanel onNavigate={handleNavigate} />
             </aside>
@@ -1349,39 +821,6 @@ function App({ currentUser, onLogout }) {
         </div>
       </div>
 
-      {selectedAssetId && (
-        <AssetDetail
-          assetId={selectedAssetId}
-          categories={categories}
-          departments={departments}
-          lookupError={lookupState.categoryError || lookupState.departmentError}
-          onClose={() => setSelectedAssetId(null)}
-          onAssetUpdated={handleAssetUpdated}
-          onAssetDeleted={handleAssetDeleted}
-          currentUser={currentUser}
-        />
-      )}
-
-      {isAdmin ? <AssetForm
-        categories={categories}
-        departments={departments}
-        lookupState={lookupState}
-        isOpen={isFormOpen}
-        isSubmitting={isSubmitting}
-        error={formError}
-        onClose={() => setIsFormOpen(false)}
-        onSubmit={handleCreateAsset}
-      /> : null}
-
-      {isAdmin ? <CategoryCreateModal
-        isOpen={categoryCreateState.isOpen}
-        error={categoryCreateState.error}
-        isSubmitting={categoryCreateState.isSubmitting}
-        onClose={() =>
-          setCategoryCreateState({ isOpen: false, isSubmitting: false, error: "" })
-        }
-        onSubmit={handleCreateCategory}
-      /> : null}
       <AdminAuthModal
         error={adminAuthModal.error}
         isOpen={adminAuthModal.isOpen}

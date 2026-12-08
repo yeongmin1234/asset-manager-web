@@ -125,7 +125,7 @@ class NativeDownloadsTest(unittest.TestCase):
         self.assertEqual(self.transfer(ticket + "tamper").status_code, 401)
 
     def test_excel_templates_and_pdf_exe(self):
-        for path in ["/assets/import/template", "/hr/accounts/import/template"]:
+        for path in ["/hr/accounts/import/template"]:
             response = self.transfer(self.prepare(path).json()["ticket"])
             self.assertEqual(response.status_code, 200)
             with zipfile.ZipFile(io.BytesIO(response.content)) as archive:
@@ -140,8 +140,8 @@ class NativeDownloadsTest(unittest.TestCase):
         self.assertTrue(response.headers["content-disposition"].startswith("inline;"))
 
     def test_exports_reuse_existing_generators(self):
-        with patch("app.routers.assets.get_assets", return_value=[]), patch("app.api.routers.admin.query_audit_logs_for_export", return_value=[]), patch("app.api.routers.admin.record_audit_log"):
-            for path in ["/assets/export/excel", "/admin/audit-logs/export"]:
+        with patch("app.api.routers.admin.query_audit_logs_for_export", return_value=[]), patch("app.api.routers.admin.record_audit_log"):
+            for path in ["/admin/audit-logs/export"]:
                 response = self.transfer(self.prepare(path, query="keyword=test").json()["ticket"])
                 self.assertEqual(response.status_code, 200)
                 with zipfile.ZipFile(io.BytesIO(response.content)) as archive:

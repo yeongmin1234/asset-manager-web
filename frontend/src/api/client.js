@@ -148,7 +148,7 @@ export async function fetchPrivateImage(path) {
   let safePath = String(path || "");
   const legacyManual = safePath.match(/^\/uploads\/work_manuals\/images\/([a-f0-9]{32}\.(?:jpe?g|png|webp|gif))$/i);
   if (legacyManual) safePath = `/work-manuals/images/${legacyManual[1]}`;
-  if (!/^\/(?:assets\/\d+\/spec-image|beverage-orders\/\d+\/image|work-manuals\/images\/[a-f0-9]{32}\.(?:jpe?g|png|webp|gif))$/i.test(safePath)) {
+  if (!/^\/(?:beverage-orders\/\d+\/image|work-manuals\/images\/[a-f0-9]{32}\.(?:jpe?g|png|webp|gif))$/i.test(safePath)) {
     throw new Error("이미지 경로를 확인할 수 없습니다.");
   }
   const { blob, contentType } = await requestPreviewBlob(safePath);
@@ -627,29 +627,6 @@ export async function getVisitorsSummary() {
   return request("/visitors/summary");
 }
 
-export async function getCategories() {
-  return normalizeCollection(await request("/categories"));
-}
-
-export async function createCategory(category) {
-  return request("/categories", {
-    method: "POST",
-    body: category,
-  });
-}
-
-export async function getDepartments() {
-  return normalizeCollection(await request("/departments"));
-}
-
-export async function getAssets(filters = {}) {
-  return normalizeCollection(await request("/assets", { query: filters }));
-}
-
-export async function downloadAssetsExcel(filters = {}, options = {}) {
-  return requestDownload("/assets/export/excel", { query: filters, ...options });
-}
-
 export function getScmDashboard() {
   return request("/scm/dashboard");
 }
@@ -660,39 +637,6 @@ export function getScmActivity(query = {}) {
 
 export function recordScmActivity(module, action) {
   return request("/scm/activity", { method: "POST", body: { module, action } });
-}
-
-export async function downloadAssetImportTemplate(options = {}) {
-  return requestDownload("/assets/import/template", options);
-}
-
-export async function previewAssetExcelImport(file) {
-  const formData = new FormData();
-  formData.append("file", file);
-  return requestFormData("/assets/import/preview", formData);
-}
-
-export async function commitAssetExcelImport(rows) {
-  return request("/assets/import/commit", {
-    method: "POST",
-    body: { rows },
-  });
-}
-
-export async function analyzeAssetImage(file) {
-  const formData = new FormData();
-  formData.append("file", file);
-  return requestFormData("/assets/ocr/analyze", formData, {
-    timeoutMs: 30000,
-  });
-}
-
-export async function getAsset(assetId) {
-  return request(`/assets/${assetId}`);
-}
-
-export async function getAssetHistory(assetId) {
-  return request(`/assets/${assetId}/history`);
 }
 
 export async function getActivityLogs({ limit = 100, target_type = "" } = {}) {
@@ -809,52 +753,6 @@ export async function uploadWorkManualImage(file) {
   return requestFormData("/work-manuals/images", formData, {
     timeoutMs: 30000,
   });
-}
-
-export async function getVendorContacts(filters = {}) {
-  return normalizeCollection(await request("/vendor-contacts", {
-    query: filters,
-    timeoutMs: 8000,
-  }));
-}
-
-export async function createVendorContact(contact) {
-  return request("/vendor-contacts", {
-    method: "POST",
-    body: contact,
-    timeoutMs: 8000,
-  });
-}
-
-export async function updateVendorContact(contactId, contact) {
-  return request(`/vendor-contacts/${contactId}`, {
-    method: "PUT",
-    body: contact,
-    timeoutMs: 8000,
-  });
-}
-
-export async function deleteVendorContact(contactId) {
-  return request(`/vendor-contacts/${contactId}`, {
-    method: "DELETE",
-    timeoutMs: 8000,
-  });
-}
-
-export async function getStatsSummary() {
-  return request("/stats/summary");
-}
-
-export async function getStatsByCategory() {
-  return normalizeCollection(await request("/stats/by-category"));
-}
-
-export async function getStatsByDepartment() {
-  return normalizeCollection(await request("/stats/by-department"));
-}
-
-export async function getStatsMonthly() {
-  return normalizeCollection(await request("/stats/monthly"));
 }
 
 export async function getSoftwareItems(filters = {}) {
@@ -1031,40 +929,6 @@ export async function deleteBeverageOrder(orderId) {
   });
 }
 
-export async function createAsset(asset) {
-  if (asset?.spec_image_file) {
-    return requestFormData("/assets/with-image", buildAssetFormData(asset));
-  }
-  return request("/assets", {
-    method: "POST",
-    body: asset,
-  });
-}
-
-export async function updateAsset(assetId, asset) {
-  if (asset?.spec_image_file || asset?.delete_spec_image) {
-    return requestFormData(`/assets/${assetId}/with-image`, buildAssetFormData(asset), {
-      method: "PUT",
-    });
-  }
-  return request(`/assets/${assetId}`, {
-    method: "PUT",
-    body: asset,
-  });
-}
-
-export async function disposeAsset(assetId) {
-  return request(`/assets/${assetId}/dispose`, {
-    method: "PATCH",
-  });
-}
-
-export async function deleteAsset(assetId) {
-  return request(`/assets/${assetId}`, {
-    method: "DELETE",
-  });
-}
-
 export { API_BASE_URL };
 
 function normalizeCollection(data) {
@@ -1084,28 +948,6 @@ function normalizeCollection(data) {
     return data.data;
   }
   return [];
-}
-
-function buildAssetFormData(asset) {
-  const formData = new FormData();
-  Object.entries(asset || {}).forEach(([key, value]) => {
-    if (key === "spec_image_file") {
-      if (value) {
-        formData.append("spec_image", value);
-      }
-      return;
-    }
-    if (key === "delete_spec_image") {
-      if (value) {
-        formData.append("delete_spec_image", "true");
-      }
-      return;
-    }
-    if (value !== undefined && value !== null) {
-      formData.append(key, String(value));
-    }
-  });
-  return formData;
 }
 
 function buildInstallFileFormData(payload) {

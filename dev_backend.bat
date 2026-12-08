@@ -16,7 +16,7 @@ echo Installing backend requirements...
 python -m pip install -r requirements.txt
 if errorlevel 1 exit /b 1
 
-echo Starting backend at http://127.0.0.1:8001
-uvicorn app.main:app --reload --host 127.0.0.1 --port 8001
+echo Starting backend at http://127.0.0.1:8010
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8010
 
 endlocal

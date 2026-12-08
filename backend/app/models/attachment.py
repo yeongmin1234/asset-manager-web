@@ -9,8 +9,6 @@ from app.db.base import Base
 
 
 class AttachmentEntityType(str, Enum):
-    ASSET = "asset"
-    VENDOR_CONTACT = "vendor_contact"
     WORK_MANUAL = "work_manual"
     COMPANY_CAR = "company_car"
     FIRE_INSURANCE = "fire_insurance"

@@ -1,8 +1,5 @@
-from app.routers import assets, categories, departments, health
+from app.routers import health
 
 __all__ = [
-    "assets",
-    "categories",
-    "departments",
     "health",
 ]

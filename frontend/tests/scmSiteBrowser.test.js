@@ -29,7 +29,7 @@ test("SCM 사이트 경로, 기존 SCM 보호, 인증과 메뉴 이동", { skip:
     if (pathname === "/scm/dashboard") dashboardReads += 1;
     if (pathname === "/scm/activity" && route.request().method() === "POST") recordedActions.push(route.request().postDataJSON());
     const body = pathname === "/auth/me"
-      ? { id: 1, username: "test", name: "테스트 관리자", role, menu_permissions: ["dashboard", "assets"], is_active: true }
+      ? { id: 1, username: "test", name: "테스트 관리자", role, menu_permissions: ["dashboard"], is_active: true }
       : pathname === "/menu-visibility"
         ? { visibility: { online_home: true } }
         : pathname === "/scm/dashboard"
@@ -77,7 +77,7 @@ test("SCM 사이트 경로, 기존 SCM 보호, 인증과 메뉴 이동", { skip:
     await page.waitForURL(`${base}/select-system`);
     await page.getByRole("button", { name: "자산관리 시스템 들어가기" }).click();
     await page.waitForURL(`${base}/dashboard`);
-    for (const routePath of ["/assets", "/online"]) {
+    for (const routePath of ["/history", "/online"]) {
       await page.goto(`${base}${routePath}`);
       await page.locator(".portal-shell").waitFor();
       assert.equal(new URL(page.url()).pathname, routePath);

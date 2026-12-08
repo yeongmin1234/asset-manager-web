@@ -1,5 +1,7 @@
 # DB Schema
 
+> 자산 관리, 통계/리포트, 엑셀 관리, 업체연락처 기능은 2026-12-08에 삭제했습니다. 관련 테이블(`assets`, `asset_history`, `categories`, `departments`, `vendor_contacts`)은 마이그레이션 `20261208_0051`에서 삭제하며, 실행 전 백업이 필요합니다. 이 문서의 해당 테이블 설명은 과거 기록입니다.
+
 이 문서는 자산관리 전용 PostgreSQL 기준의 초기 DB 설계입니다. 현재 SQLAlchemy 모델, Pydantic 스키마, Alembic 첫 마이그레이션 파일을 준비했고, 로컬 개발 DB에서만 migration 적용 검증을 진행합니다. 실제 운영 DB에는 테이블을 생성하지 않습니다.
 
 ## 원칙

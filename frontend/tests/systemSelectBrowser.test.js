@@ -19,7 +19,7 @@ test("로그인 후 시스템 선택과 역할별 접근, 전환 및 로그아�
   const page = await browser.newPage();
   const errors = [];
   let role = "admin";
-  let permissions = ["dashboard", "assets"];
+  let permissions = ["dashboard"];
   const user = () => ({ id: 1, username: "tester", name: "테스트 사용자", role, menu_permissions: permissions, is_active: true });
   page.on("pageerror", (error) => errors.push(error.message));
   await page.route("http://127.0.0.1:8010/**", async (route) => {
@@ -59,7 +59,7 @@ test("로그인 후 시스템 선택과 역할별 접근, 전환 및 로그아�
     await page.waitForURL(`${base}/login`);
 
     role = "user";
-    permissions = ["dashboard", "assets"];
+    permissions = ["dashboard"];
     await login();
     assert.equal(await page.getByRole("button", { name: "SCM 시스템 접근 권한 없음" }).isDisabled(), true);
     await page.goto(`${base}/scm-app`);

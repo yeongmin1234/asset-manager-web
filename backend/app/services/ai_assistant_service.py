@@ -198,7 +198,6 @@ class AiAssistantService:
             return
         permission = (
             "dashboard" if intent.startswith("inventory_")
-            else "assets" if intent == "asset_search"
             else "company_cars" if intent.startswith("vehicle_")
             else None
         )
@@ -246,17 +245,16 @@ class AiAssistantService:
             "inventory_largest_increase": self._inventory_pending,
             "inventory_largest_decrease": self._inventory_pending,
             "inventory_history_compare": self._inventory_pending,
-            "asset_search": lambda _: "자산 조회 기능은 추후 연결 예정입니다.",
             "vehicle_search": lambda _: "차량 정보 조회 기능은 추후 연결 예정입니다.",
             "vehicle_expiration": lambda _: "보험·리스 만료 조회 기능은 추후 연결 예정입니다.",
             "inspection_schedule": lambda _: "점검·만료 일정 조회 기능은 추후 연결 예정입니다.",
-            "greeting": lambda _: "안녕하세요. 재고, 자산, 차량, 점검 일정 조회를 도와드릴 수 있습니다.",
+            "greeting": lambda _: "안녕하세요. 재고, 차량, 점검 일정 조회를 도와드릴 수 있습니다.",
             "help": lambda _: (
                 "현재 지원하거나 준비 중인 기능입니다.\n\n"
                 "• 품목명 재고 조회\n• 품목코드 재고 조회\n• 창고별 재고 조회\n"
-                "• 자산 조회\n• 차량 정보 조회\n• 보험·리스 만료 조회\n• 점검 일정 조회"
+                "• 차량 정보 조회\n• 보험·리스 만료 조회\n• 점검 일정 조회"
             ),
-            "unknown": lambda _: "아직 해당 질문은 처리할 수 없습니다. 재고, 자산, 차량 또는 점검 일정에 대해 질문해주세요.",
+            "unknown": lambda _: "아직 해당 질문은 처리할 수 없습니다. 재고, 차량 또는 점검 일정에 대해 질문해주세요.",
         }
         message = handlers[result.intent](result)
         suggestions = INVENTORY_SUGGESTIONS if result.intent.startswith("inventory_") else DEFAULT_SUGGESTIONS

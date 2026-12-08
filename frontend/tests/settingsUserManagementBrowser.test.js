@@ -22,7 +22,7 @@ test("user management lives in settings and keeps administrator actions", { skip
   let currentUser = { id: 1, username: "admin", name: "관리자", role: "admin", menu_permissions: [], is_active: true };
   let users = [
     { ...currentUser, created_at: "2026-01-01T00:00:00Z", updated_at: "2026-01-01T00:00:00Z" },
-    { id: 2, username: "member", name: "일반 사용자", role: "user", menu_permissions: ["dashboard", "assets"], is_active: true, created_at: "2026-01-01T00:00:00Z", updated_at: "2026-01-01T00:00:00Z" },
+    { id: 2, username: "member", name: "일반 사용자", role: "user", menu_permissions: ["dashboard"], is_active: true, created_at: "2026-01-01T00:00:00Z", updated_at: "2026-01-01T00:00:00Z" },
   ];
   const userWrites = [];
   let userReads = 0;
@@ -40,7 +40,7 @@ test("user management lives in settings and keeps administrator actions", { skip
       else if (pathname === "/admin/status") body = { configured: true };
       else if (pathname === "/activity-logs/recent") {
         recentLimits.push(new URL(request.url()).searchParams.get("limit"));
-        body = Array.from({ length: 5 }, (_, index) => ({ id: index + 1, menu_name: "자산 관리", action_type: "update", summary: `변경 ${index + 1}`, created_at: "2026-01-01T00:00:00Z" }));
+        body = Array.from({ length: 5 }, (_, index) => ({ id: index + 1, menu_name: "SW 현황", action_type: "update", summary: `변경 ${index + 1}`, created_at: "2026-01-01T00:00:00Z" }));
       }
       else if (pathname === "/users" && method === "GET") {
         userReads += 1;
@@ -143,10 +143,10 @@ test("user management lives in settings and keeps administrator actions", { skip
     await page.locator(".user-table tbody tr").filter({ hasText: "member" }).getByRole("button", { name: "메뉴 권한" }).click();
     const permissionDialog = page.getByRole("dialog", { name: "member 메뉴 권한" });
     await permissionDialog.waitFor();
-    await permissionDialog.getByRole("checkbox", { name: "통계 / 리포트" }).check();
+    await permissionDialog.getByRole("checkbox", { name: "변경 이력" }).check();
     await permissionDialog.getByRole("button", { name: "권한 저장" }).click();
     await permissionDialog.waitFor({ state: "hidden" });
-    assert.equal(userWrites.some((item) => item.method === "PUT" && item.pathname === "/users/2" && item.payload.menu_permissions.includes("statistics")), true);
+    assert.equal(userWrites.some((item) => item.method === "PUT" && item.pathname === "/users/2" && item.payload.menu_permissions.includes("changelog")), true);
     await page.goBack();
     await page.waitForURL("**/settings");
     await page.locator(".settings-protected-menu-groups").waitFor();

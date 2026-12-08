@@ -113,7 +113,7 @@ test("login, order actions, recall tabs and mobile controls use the shared palet
 
     await page.setViewportSize({ width: 390, height: 844 });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
-    await page.goto(`${base}/assets`);
+    await page.goto(`${base}/dashboard`);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
     await page.setViewportSize({ width: 1280, height: 800 });
 
